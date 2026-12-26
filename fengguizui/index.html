@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>風櫃嘴影片騎乘</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14261f;--soft:#51635b;--line:#d5ddd8;--card:#fff;--hot:#e0451c;--deep:#17382c;
+--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#c9dcd6;color:var(--ink);font:16px/1.5 "Barlow Semi Condensed","Noto Sans TC","PingFang TC",sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,input,label.btn{font:inherit;color:inherit}
+button,label.btn{border:0;border-radius:10px;min-height:44px;padding:0 14px;background:#e8eeeb;font-weight:700;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px solid var(--hot);outline-offset:2px}
+.go{background:var(--hot);color:#fff;font-size:20px;min-height:54px;flex:1}
+h1{font-size:clamp(34px,6vw,50px);line-height:1.05;margin:0;font-weight:900}
+h2{font-size:17px;margin:20px 0 6px;font-weight:700}
+p{margin:4px 0;color:var(--soft)}
+a{color:inherit}
+canvas.prof{display:block;width:100%;touch-action:pan-y}
+/* 起點面板 */
+.sheet{position:fixed;background:var(--card);display:flex;flex-direction:column;left:0;right:0;bottom:0;height:70%;border-radius:20px 20px 0 0}
+.body{overflow-y:auto;flex:1;padding:20px max(18px,var(--r)) 12px max(18px,var(--l));-webkit-overflow-scrolling:touch}
+.foot{display:flex;gap:10px;padding:10px max(18px,var(--r)) calc(12px + var(--b)) max(18px,var(--l));border-top:1px solid var(--line)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.figs b{display:block;font-size:clamp(23px,5.4vw,32px);line-height:1;font-weight:700}
+.figs b{white-space:nowrap}.figs b small{font-size:14px;font-weight:600}.figs span{white-space:nowrap}.figs span{font-size:14px;color:var(--soft)}
+#read{min-height:24px;font-size:15px;color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--soft)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.km{display:grid;grid-template-columns:52px 1fr auto;gap:3px 10px;font-size:15px;align-items:center}
+.km span{white-space:nowrap}.km div{height:14px}.km div i{display:block;height:100%;border-radius:0 4px 4px 0}
+.set{display:flex;flex-wrap:wrap;gap:10px}
+.set>label{flex:1 1 130px;font-size:14px;color:var(--soft)}
+input[type=number]{width:100%;height:46px;font-size:18px;font-weight:600;color:var(--ink);border:1px solid #aebbb4;border-radius:10px;padding:0 12px;background:#fff;-webkit-user-select:text;user-select:text}
+label.btn{color:var(--ink);position:relative;overflow:hidden}label.btn input{position:absolute;inset:0;opacity:0;font-size:16px}
+#msg{color:#a92a0c;font-weight:600}
+.src{font-size:13px;margin-top:16px}
+@media(min-width:820px),(orientation:landscape) and (min-width:640px){.sheet{top:0;right:auto;width:min(470px,54vw);height:auto;border-radius:0 22px 22px 0;padding-top:var(--t)}}
+/* 騎乘畫面 */
+.top{position:fixed;top:calc(8px + var(--t));left:calc(12px + var(--l));right:calc(12px + var(--r));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.top button{pointer-events:auto;background:#fff}
+.spd{background:#fff;border-radius:14px;padding:8px 14px;display:grid;grid-template-columns:auto auto;gap:0 18px}
+.spd b{font-size:46px;line-height:1;font-weight:700}.spd span{font-size:13px;color:var(--soft);display:block}
+.ctl{display:flex;flex-direction:column;gap:8px}
+.ctl button{width:64px;padding:0}
+.dash{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:10px max(14px,var(--r)) calc(10px + var(--b)) max(14px,var(--l))}
+.row{display:flex;justify-content:space-between;gap:6px;font-size:14px;color:var(--soft)}
+.row b{color:var(--ink);font-size:17px;font-weight:700}
+.wbar{height:8px;border-radius:4px;background:#dfe6e2;overflow:hidden;margin:3px 0 8px}
+.wbar i{display:block;height:100%;width:100%;background:var(--deep);border-radius:4px}.wbar.low i{background:var(--hot)}
+.eff{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.eff button{flex-direction:column;gap:0;min-height:54px;padding:0;line-height:1.15;font-size:16px}
+.eff small{font-size:13px;font-weight:500}.eff button[aria-pressed=true]{background:var(--deep);color:#fff}
+.fine{display:flex;gap:6px;align-items:center;margin-top:6px}.fine button{flex:0 0 72px}.fine div{flex:1;text-align:center;font-size:14px;color:var(--soft)}
+.fine b{font-size:26px;color:var(--ink);line-height:1}
+@media(min-width:760px){.dash{left:50%;right:auto;transform:translateX(-50%);width:min(860px,96vw)}}
+@media(orientation:landscape) and (max-height:500px){.dash{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.eff button{min-height:44px}.spd b{font-size:32px}.fine b{font-size:20px}.ctl{flex-direction:row}}
+.over{position:fixed;inset:0;display:grid;place-items:center;background:#14261f99;padding:16px}
+.over>div{background:#fff;border-radius:20px;padding:22px;width:min(420px,100%);max-height:100%;overflow:auto}
+.over h2{font-size:32px;line-height:1.1;margin:0 0 8px;font-weight:900}
+.over .figs{grid-template-columns:repeat(2,minmax(0,1fr))}.over .foot{border:0;padding:8px 0 0}
+#wait{position:fixed;top:calc(16px + var(--t));left:18px;font-weight:700}
+
+html,body{overflow:auto;height:auto}body{background:#fff;-webkit-user-select:auto;user-select:auto}
+#stage{position:sticky;top:0;z-index:2;background:#14261f;padding-top:var(--t)}
+#box{position:relative;margin:auto;width:100%;max-width:calc((100dvh - 330px)*16/9);min-width:min(100%,356px);aspect-ratio:16/9}
+#box>*{position:absolute;inset:0;width:100%;height:100%;border:0}
+#yt{display:grid;place-items:center;color:#fff}
+main,#hud{max-width:860px;margin:auto;padding:16px max(16px,var(--r)) calc(20px + var(--b)) max(16px,var(--l))}
+.note{background:#fbdcc8;border-radius:10px;padding:10px 12px;margin:12px 0;color:var(--ink);font-weight:500}
+.note.stop{background:#8a1f0a;color:#fff}
+.live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.live b{display:block;font-size:34px;line-height:1;white-space:nowrap}.live span{font-size:14px;color:var(--soft)}
+.cal{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;margin:8px 0}.cal span b{font-size:20px}
+.go:disabled{background:#c3ccc7;color:#51635b;cursor:default}.acts{display:flex;gap:10px;margin-top:16px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:12px 0;font-size:15px}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:440px){.cal{grid-template-columns:1fr 1fr 1fr}.cal span{grid-column:1/-1}}
+</style></head><body>
+<div id="stage"><div id="box"><div id="yt">影片載入中…</div></div></div>
+<main id="start">
+ <h1>風櫃嘴</h1><p>楓林橋起點，終點風櫃嘴涼亭。騎乘畫面是真實影片，播放速度跟著你的車速。</p>
+ <h2>路線 GPX</h2>
+ <div id="need" class="note">還沒有路線數據。請上傳風櫃嘴的 GPX，距離、爬升和坡度只會從這個檔案算出。</div>
+ <div class="set"><label class="btn">選擇 GPX 檔<input id="file" type="file"></label></div><p id="msg" role="status"></p>
+ <div id="route" hidden>
+  <div id="chk" class="note"></div><div class="figs" id="figs"></div>
+  <canvas class="prof" id="big" height="190" role="img" aria-label="坡度剖面，各公里數據列在下方"></canvas>
+  <div id="read"></div><div class="key" id="key"></div>
+  <h2 id="kmh"></h2><div class="km" id="km"></div><dl id="meta"></dl>
+ </div>
+ <h2>影片起點與終點</h2>
+ <p>影片從故宮附近出發，要跳過前段。把影片拉到對的畫面，再按「設為目前畫面」。</p>
+ <div class="cal" data-k="a"><span>楓林橋起點 <b></b></span><button data-d="-1">−1 秒</button><button data-d="1">+1 秒</button><button data-d="0">設為目前畫面</button></div>
+ <div class="cal" data-k="b"><span>風櫃嘴終點 <b></b></span><button data-d="-1">−1 秒</button><button data-d="1">+1 秒</button><button data-d="0">設為目前畫面</button></div>
+ <button id="try">先跳到 2:15 看看</button>
+ <p>2:15 是 ctyeh.com 影片頁列出的楓林橋時間，還沒有核對過畫面。</p>
+ <h2>你的設定</h2>
+ <div class="set"><label>體重（公斤）<input id="kg" type="number" inputmode="decimal" min="35" max="150"></label><label>FTP（瓦）<input id="ftp" type="number" inputmode="numeric" min="60" max="500"></label></div>
+ <p id="why"></p>
+ <div class="acts"><button id="resume" hidden></button><button class="go" id="go" disabled>出發</button></div>
+</main>
+<section id="hud" hidden>
+ <div class="live"><div><b id="v">0.0</b><span>公里／時</span></div><div><b id="g">0%</b><span>坡度</span></div><div><b id="time">0:00</b><span>時間</span></div></div>
+ <div class="row"><span>剩 <b id="left"></b></span><span>海拔 <b id="alt"></b></span><span id="cad"></span></div>
+ <canvas class="prof" id="mini" height="58" aria-hidden="true"></canvas>
+ <div class="row"><span id="wlab">體力</span><span id="vs"></span></div><div class="wbar" id="wbar"><i id="w"></i></div>
+ <div class="eff" id="eff"></div>
+ <div class="fine"><button id="dn">−5 瓦</button><div><b id="pw"></b> <span id="wkg"></span></div><button id="up">+5 瓦</button></div>
+ <div class="acts"><button id="quit">回起點</button><button id="pause" style="flex:1">暫停</button></div>
+</section>
+<div class="over" id="fin" hidden><div role="dialog" aria-label="完成"><h2>登上風櫃嘴</h2><p id="fb"></p><div class="figs" id="ff"></div><div class="foot"><button class="go" id="again">再騎一次</button></div></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),mix=(a,b,k)=>a+(b-a)*k,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const store={get(k){try{return JSON.parse(localStorage.getItem('fgzv.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('fgzv.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('fgzv.'+k)}catch(e){}}};
+const fmtT=s=>{s=Math.round(s);const h=s/3600|0,m=(s%3600)/60|0,x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+
+/* ---------- GPX → 路線 ---------- */
+const STEP=10,DEG=Math.PI/180;
+function hav(a,b){const p=(b[0]-a[0])*DEG/2,q=(b[1]-a[1])*DEG/2,h=Math.sin(p)**2+Math.cos(a[0]*DEG)*Math.cos(b[0]*DEG)*Math.sin(q)**2;return 12742017.6*Math.asin(Math.sqrt(h))}
+function parseGPX(text){
+ const x=new DOMParser().parseFromString(text.trim(),'application/xml');
+ if(x.getElementsByTagName('parsererror').length)throw Error('這個檔案不是有效的 GPX。');
+ const all=n=>[...x.getElementsByTagNameNS('*',n)];
+ let p=all('trkpt');if(p.length<2)p=all('rtept');if(p.length<2)throw Error('這個 GPX 裡沒有軌跡點。');
+ const pts=p.map(e=>{const h=e.getElementsByTagNameNS('*','ele')[0];return[+e.getAttribute('lat'),+e.getAttribute('lon'),h?parseFloat(h.textContent):NaN]}).filter(a=>isFinite(a[0])&&isFinite(a[1]));
+ const n=(all('trk')[0]||all('rte')[0]||x).getElementsByTagNameNS('*','name')[0];
+ return{name:n?n.textContent.trim():'',pts};
+}
+function smooth(y,sig){const n=Math.ceil(3*sig/STEP),w=[];let t=0;for(let k=-n;k<=n;k++){const v=Math.exp(-((k*STEP)**2)/2/sig/sig);w.push(v);t+=v}
+ const m=y.length-1,at=i=>i<0?2*y[0]-y[Math.min(m,-i)]:i>m?2*y[m]-y[Math.max(0,2*m-i)]:y[i];
+ return y.map((_,i)=>{let s=0;for(let k=-n;k<=n;k++)s+=w[k+n]*at(i+k);return s/t})}
+function analyse(name,pts,sig){
+ let q=[pts[0]],d=[0];
+ for(const p of pts.slice(1)){const w=hav(q[q.length-1],p);if(w<1)continue;q.push(p);d.push(d[d.length-1]+w)}
+ const L=d[d.length-1];if(!(L>300))throw Error('路線太短，至少要 300 公尺。');if(L>250000)throw Error('路線超過 250 公里，請先裁短。');
+ const ok=q.filter(p=>isFinite(p[2])).length;if(ok<q.length*.98)throw Error('這個 GPX 缺少高度資料，沒辦法算爬升和坡度。請換一份有高度的檔案。');
+ for(let i=0,l=q.find(p=>isFinite(p[2]))[2];i<q.length;i++)if(isFinite(q[i][2]))l=q[i][2];else q[i][2]=l;
+ const n=Math.round(L/STEP),ds=L/n,lat=[],lon=[];let el=[];
+ for(let i=0,j=0;i<=n;i++){const s=Math.min(i*ds,L);while(j<d.length-2&&d[j+1]<s)j++;const k=clamp((s-d[j])/(d[j+1]-d[j]),0,1),a=q[j],b=q[j+1];lat.push(mix(a[0],b[0],k));lon.push(mix(a[1],b[1],k));el.push(mix(a[2],b[2],k))}
+ el=smooth(el,sig);
+ let gain=0,ref=el[0];for(const v of el){if(v>ref+2){gain+=v-ref;ref=v}else if(v<ref-2)ref=v}
+ const w=Math.max(1,Math.round(100/ds));let max=-99,at=0;for(let i=0;i+w<=n;i++){const g=(el[i+w]-el[i])/(w*ds)*100;if(g>max){max=g;at=i*ds}}
+ return{name,L,n,ds,lat,lon,el,gain,max,at,lo:Math.min(...minmax(el)),hi:Math.max(...minmax(el)),avg:(el[n]-el[0])/L*100};
+}
+function minmax(a){let l=1e9,h=-1e9;for(const v of a){if(v<l)l=v;if(v>h)h=v}return[l,h]}
+
+/* ---------- 剖面圖 ---------- */
+const RAMP=[['下坡','#9fb3bd',-99],['0–3%','#fbdcc8',0],['3–6%','#f6ae86',3],['6–9%','#ec7a48',6],['9–12%','#cf431a',9],['12% 以上','#8a1f0a',12]];
+const col=g=>{let c=RAMP[0][1];for(const r of RAMP)if(g>=r[2])c=r[1];return c};
+let R,bins=[];
+const elAt=s=>{const x=clamp(s/R.ds,0,R.n),i=Math.min(R.n-1,x|0);return mix(R.el[i],R.el[i+1],x-i)};
+const gradeAt=s=>{const a=clamp(s-15,0,R.L-30);return(elAt(a+30)-elAt(a))/30};
+function drawProf(cv,big,pos){
+ const W=cv.clientWidth,H=+cv.getAttribute('height');if(!W)return;if(!cv.dataset.h)cv.dataset.h=H;const h=+cv.dataset.h,dpr=Math.min(3,devicePixelRatio||1);
+ if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px'}
+ const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,h);
+ const l=big?34:4,r=big?10:4,t=big?18:10,b=big?22:2,X=s=>l+(W-l-r)*s/R.L,span=Math.max(60,R.hi-R.lo),y0=R.lo-span*.08,Y=e=>h-b-(h-t-b)*(e-y0)/(span*1.08);
+ c.font='13px "Barlow Semi Condensed","Noto Sans TC",sans-serif';
+ if(big){c.fillStyle='#51635b';c.strokeStyle='#e3e9e6';c.lineWidth=1;const st=[25,50,100,200,500,1000].find(v=>span/v<=4.6)||1000;c.textAlign='right';for(let e=Math.ceil(y0/st)*st;e<=R.hi;e+=st){c.beginPath();c.moveTo(l,Y(e));c.lineTo(W-r,Y(e));c.stroke();c.fillText(e,l-6,Y(e)+4)}}
+ const n=Math.min(Math.floor((W-l-r)/3),Math.round(R.L/100))||1;
+ for(let i=0;i<n;i++){const a=R.L*i/n,z=R.L*(i+1)/n,xa=X(a),xz=X(z);c.fillStyle=col((elAt(z)-elAt(a))/(z-a)*100);c.globalAlpha=pos!=null&&z<pos?.35:1;c.beginPath();c.moveTo(xa,h-b);for(let k=0;k<=3;k++)c.lineTo(mix(xa,xz,k/3),Y(elAt(mix(a,z,k/3))));c.lineTo(xz,h-b);c.fill()}
+ c.globalAlpha=1;c.strokeStyle='#14261f';c.lineWidth=2;c.lineJoin='round';c.beginPath();for(let i=0;i<=W-l-r;i+=2)c[i?'lineTo':'moveTo'](l+i,Y(elAt(R.L*i/(W-l-r))));c.stroke();
+ if(big){c.fillStyle='#51635b';const km=R.L/1000,st=[1,2,5,10,20,50].find(v=>km/v<=8)||50;for(let k=0;k<=km;k+=st){c.textAlign=k?'center':'left';if(X(k*1000)<W-24)c.fillText(k+(k?'':' 公里'),X(k*1000),h-5)}
+  c.fillStyle='#14261f';c.textAlign='right';c.fillText(Math.round(R.el[R.n])+' 公尺',W-r,Y(R.el[R.n])-7)}
+ if(pos!=null){const x=X(pos),y=Y(elAt(pos));if(big){c.strokeStyle='#14261f';c.lineWidth=1;c.beginPath();c.moveTo(x,t);c.lineTo(x,h-b);c.stroke()}c.fillStyle='#fff';c.beginPath();c.arc(x,y,7,0,7);c.fill();c.fillStyle='#e0451c';c.beginPath();c.arc(x,y,5,0,7);c.fill()}
+ cv._s=x=>clamp((x-l)/(W-l-r),0,1)*R.L;
+}
+let hover=null;
+const readout=()=>{$('read').textContent=hover==null?`最陡的 100 公尺在 ${(R.at/1000).toFixed(1)} 公里處，${R.max.toFixed(1)}%。點剖面看各處坡度。`:`${(hover/1000).toFixed(2)} 公里，海拔 ${Math.round(elAt(hover))} 公尺，坡度 ${(gradeAt(hover)*100).toFixed(1)}%`;drawProf($('big'),true,hover)};
+for(const e of['pointerdown','pointermove'])$('big').addEventListener(e,ev=>{if($('big')._s){hover=$('big')._s(ev.clientX-$('big').getBoundingClientRect().left);readout()}});
+$('big').addEventListener('pointerleave',()=>{hover=null;readout()});
+
+/* ---------- 騎乘物理 ---------- */
+const G=9.81,BIKE=8.5,CRR=.005,CDA=.36,RHO=1.16,EFF=.97,WCAP=18000;
+const me=Object.assign({kg:70,ftp:200},store.get('me'));
+const force=(v,g)=>{const c=1/Math.sqrt(1+g*g),m=me.kg+BIKE;return m*G*(g*c+CRR*c)+.5*RHO*CDA*v*v};
+const steady=(p,g)=>{let a=.5,b=22;for(let i=0;i<24;i++){const v=(a+b)/2;force(v,g)*v>p*EFF?b=v:a=v}return a};
+const estT=p=>{let t=0;for(let i=0;i<R.n;i++)t+=R.ds/steady(p,(R.el[i+1]-R.el[i])/R.ds);return t};
+const GEARS=[];for(const f of[34,50])for(const r of[11,12,13,14,15,17,19,21,24,28,32])if(!(f===50&&r>24)&&!(f===34&&r<14))GEARS.push([f,r,f/r]);GEARS.sort((a,b)=>a[2]-b[2]);
+let st=fresh(),gear=0,target=170,mode='start';
+function fresh(){return{s:0,v:0,t:0,w:WCAP,j:0,mv:0,tired:false}}
+function sub(dt){
+ const g=gradeAt(st.s);let p=target;
+ if(st.w<=0)st.tired=true;if(st.w>WCAP*.12)st.tired=false;if(st.tired)p=Math.min(p,me.ftp*.88);
+ st.p=p;st.w=clamp(st.w+(p>me.ftp?me.ftp-p:(me.ftp-p)*.45)*dt,0,WCAP);
+ const drive=p*EFF/Math.max(st.v,1.1);st.v+=(drive-force(st.v,g))/(me.kg+BIKE+1.5)*dt;
+ st.v=clamp(st.v,0,22);st.s=Math.min(R.L,st.s+st.v*dt);st.t+=dt;st.j+=p*dt;st.g=g;
+}
+
+/* ---------- 影片 ---------- */
+const VID='ZKUBbi3tDM8',CHECK={km:6.04,gain:400};let yt=null,playing=false,rates=[.25,.5,.75,1,1.25,1.5,1.75,2],setRate=1,lastSeek=0;
+const cal=Object.assign({a:null,b:null},store.get('cal'));
+window.onYouTubeIframeAPIReady=()=>{const p=new YT.Player('yt',{videoId:VID,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>{yt=p;const r=p.getAvailablePlaybackRates();if(r&&r.length)rates=r;gate()},onStateChange:e=>{playing=e.data===1},onError:e=>{$('why').textContent='影片無法播放（代碼 '+e.data+'）。'}}})};
+{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{$('yt').textContent='連不上 YouTube，影片無法載入。'};document.head.append(s)}
+const vtime=s=>cal.a+(cal.b-cal.a)*s/R.L;
+function syncVideo(){if(!yt)return;const want=vtime(st.s),err=want-yt.getCurrentTime(),k=st.v*(cal.b-cal.a)/R.L,now=performance.now();
+ if(k<.12){if(playing)yt.pauseVideo();return}
+ if(!playing&&now-lastSeek>1500){lastSeek=now;yt.playVideo()}
+ if(Math.abs(err)>6&&now-lastSeek>4000){lastSeek=now;yt.seekTo(want,true);return}
+ const aim=k+err*.12,q=rates.reduce((a,b)=>Math.abs(b-aim)<Math.abs(a-aim)?b:a);if(q!==setRate){setRate=q;yt.setPlaybackRate(q)}}
+
+/* ---------- 介面 ---------- */
+const cadence=()=>st.v/(GEARS[gear][2]*2.1)*60,shift=()=>{const c=cadence();if(c>98&&gear<GEARS.length-1)gear++;else if(c<74&&gear>0)gear--};
+const EFFS=[['滑行',0],['輕鬆',.6],['穩定',.85],['門檻',1],['衝刺',1.6]];
+$('eff').innerHTML=EFFS.map((e,i)=>`<button data-i="${i}">${e[0]}<small></small></button>`).join('');
+$('key').innerHTML=RAMP.map(r=>`<span><i style="background:${r[1]}"></i>${r[0]}</span>`).join('');
+const fig=a=>a.map(([v,u,l])=>`<div><b>${v}<small> ${u}</small></b><span>${l}</span></div>`).join('');
+function setP(p){target=clamp(Math.round(p),0,Math.round(me.ftp*2));[...$('eff').children].forEach((b,i)=>{const w=Math.round(me.ftp*EFFS[i][1]);b.lastChild.textContent=w+' 瓦';b.setAttribute('aria-pressed',w===target)});$('pw').textContent=target+' 瓦'}
+let bad=true;
+function gate(){for(const e of document.querySelectorAll('.cal'))e.querySelector('b').textContent=cal[e.dataset.k]==null?'未設定':fmtT(cal[e.dataset.k]);
+ const w=[];if(!R)w.push('上傳 GPX');else if(bad)w.push('換一份通過核對的 GPX');if(cal.a==null)w.push('設定楓林橋起點');if(cal.b==null)w.push('設定風櫃嘴終點');else if(cal.a!=null&&cal.b-cal.a<60)w.push('把終點設在起點之後');if(!yt)w.push('等影片載入');
+ $('go').disabled=!!w.length;$('why').textContent=w.length?'出發前還要：'+w.join('、')+'。':'';const v=saved();$('resume').hidden=!v||!!w.length;if(v)$('resume').textContent=`繼續 ${(v.st.s/1000).toFixed(1)} 公里`}
+function panel(){
+ $('need').hidden=true;$('route').hidden=false;const km=R.L/1000,dk=(km/CHECK.km-1)*100,dg=(R.gain/CHECK.gain-1)*100,f=x=>(x>0?'+':'')+x.toFixed(1)+'%';bad=Math.abs(dk)>3||Math.abs(dg)>15;
+ $('chk').className='note'+(bad?' stop':'');$('chk').textContent=(bad?'核對沒過，先停在這裡。':'核對通過。')+`距離與對照值差 ${f(dk)}（上限 3%），爬升差 ${f(dg)}（上限 15%）。`;
+ $('figs').innerHTML=fig([[km.toFixed(2),'公里','距離'],[Math.round(R.gain),'公尺','總爬升'],[R.avg.toFixed(1),'%','平均坡度'],[R.max.toFixed(1),'%','最陡百公尺']]);
+ const q=Math.max(1,Math.ceil(km/15));$('kmh').textContent=q===1?'每公里平均坡度':`每 ${q} 公里平均坡度`;let h='';const row=[];for(let a=0;a<km-.05;a+=q){const b=Math.min(km,a+q);row.push([a,b,(elAt(b*1000)-elAt(a*1000))/(b-a)/10])}const mx=Math.max(8,...row.map(r=>Math.abs(r[2])));
+ for(const[a,b,g]of row)h+=`<span>${a}–${b%1?b.toFixed(2):b}</span><div><i style="width:${Math.max(1,Math.abs(g)/mx*100)}%;background:${col(g)}"></i></div><span>${g.toFixed(1)}%，${g<0?'降':'升'} ${Math.abs(Math.round((b-a)*g*10))} 公尺</span>`;$('km').innerHTML=h;
+ const ll=i=>`${R.lat[i].toFixed(5)}, ${R.lon[i].toFixed(5)}，海拔 ${Math.round(R.el[i])} 公尺`,M=[['資料來源','你上傳的 '+R.file],['起點','楓林橋（GPX 第一點 '+ll(0)+'）'],['終點','風櫃嘴涼亭（GPX 最後一點 '+ll(R.n)+'）'],['海拔處理','每 10 公尺取樣，用標準差 60 公尺的高斯加權平均平滑，再算坡度。爬升只累計 2 公尺以上的起伏。未用 DTM 校正。']];
+ $('meta').replaceChildren(...M.flatMap(m=>{const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=m[0];b.textContent=m[1];return[a,b]}));hover=null;readout();gate()}
+const rid=()=>R?Math.round(R.L)+'|'+Math.round(R.gain):'',saved=()=>{const v=store.get('ride');return v&&R&&v.id===rid()&&v.st.s>50&&v.st.s<R.L-5?v:null},save=()=>{if(mode!=='start'&&mode!=='fin'&&st.s>50)store.set('ride',{id:rid(),st,target})};
+function hud(){const l=R.L-st.s;$('v').textContent=(st.v*3.6).toFixed(1);$('g').textContent=Math.round(gradeAt(st.s)*100)+'%';$('time').textContent=fmtT(st.t);$('left').textContent=l>=1000?(l/1000).toFixed(2)+' 公里':Math.round(l)+' 公尺';$('alt').textContent=Math.round(elAt(st.s))+' 公尺';
+ const w=st.w/WCAP;$('w').style.width=w*100+'%';$('wbar').classList.toggle('low',w<.25);$('wlab').textContent=st.tired?`沒力了，只剩 ${Math.round(st.p)} 瓦`:target>me.ftp?'體力消耗中':w<.995?'體力恢復中':'體力';$('cad').textContent=target>0?`${Math.round(cadence())} 轉／分，${GEARS[gear][0]}×${GEARS[gear][1]}`:'滑行中';$('wkg').textContent=(target/me.kg).toFixed(1)+' 瓦／公斤';
+ $('vs').textContent=mode==='pause'?'已暫停':playing?`影片 ${setRate}×`:st.v>1?'影片沒在播，點一下影片':'';drawProf($('mini'),false,st.s)}
+function show(m){mode=m;$('start').hidden=m!=='start';$('hud').hidden=m==='start';$('fin').hidden=m!=='fin';$('pause').textContent=m==='pause'?'繼續騎':'暫停';scrollTo(0,0)}
+const awake=async()=>{try{await navigator.wakeLock.request('screen')}catch(e){}};
+function begin(v){if(v){st=Object.assign(fresh(),v.st);target=v.target}else{st=fresh();target=Math.round(me.ftp*.85);store.del('ride')}gear=0;show('ride');setP(target);hud();setRate=0;lastSeek=performance.now();yt.seekTo(vtime(st.s),true);yt.playVideo();awake()}
+function pause(){if(mode==='ride'){show('pause');yt.pauseVideo();save();hud()}else if(mode==='pause'){show('ride');yt.playVideo();awake()}}
+function finish(){yt.pauseVideo();const b=store.get('best')||{},id=rid(),o=b[id],t=st.t;if(!o||t<o){b[id]=t;store.set('best',b)}store.del('ride');$('fb').textContent=!o?'這是你的第一筆成績。':t<o?`新紀錄，快了 ${fmtT(o-t)}。`:`最佳紀錄 ${fmtT(o)}。`;$('ff').innerHTML=fig([[fmtT(t),'','時間'],[(R.L/t*3.6).toFixed(1),'公里／時','平均時速'],[Math.round(st.j/t),'瓦','平均功率'],[Math.round(R.gain/t*3600),'公尺／時','爬升速度']]);show('fin')}
+const home=()=>{save();if(yt)yt.pauseVideo();show('start');panel()};
+$('eff').onclick=e=>{const b=e.target.closest('button');if(b)setP(me.ftp*EFFS[b.dataset.i][1])};$('up').onclick=()=>setP(target+5);$('dn').onclick=()=>setP(target-5);$('go').onclick=()=>begin();$('resume').onclick=()=>begin(saved());$('pause').onclick=pause;$('quit').onclick=home;$('again').onclick=home;
+$('try').onclick=()=>{if(yt){yt.seekTo(135,true);yt.playVideo()}};
+for(const e of document.querySelectorAll('.cal'))e.onclick=ev=>{const b=ev.target.closest('button');if(!b||!yt)return;const k=e.dataset.k,d=+b.dataset.d;if(d){if(cal[k]==null)return;cal[k]=Math.max(0,cal[k]+d);yt.seekTo(cal[k],true)}else cal[k]=yt.getCurrentTime();store.set('cal',cal);gate()};
+for(const[k,a,b]of[['kg',35,150],['ftp',60,500]]){$(k).value=me[k];$(k).oninput=()=>{const v=+$(k).value;if(v>=a&&v<=b){me[k]=v;store.set('me',me)}};$(k).onchange=()=>{$(k).value=me[k]}}
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('msg').textContent='';try{if(f.size>4e7)throw Error('檔案太大了，請用 40 MB 以下的 GPX。');const t=await f.text();load(t,f.name);store.set('gpx',{t,n:f.name})}catch(x){$('msg').textContent=x.message}};
+function load(t,n){const g=parseGPX(t),r=analyse(g.name,g.pts,60);r.file=n;R=r;st=fresh();panel()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='ride')pause()});addEventListener('pagehide',save);
+new ResizeObserver(()=>{if(R){drawProf($('big'),true,hover);if(mode!=='start')drawProf($('mini'),false,st.s)}}).observe(document.body);
+let last=0,hc=0,sc=0;function step(dt){if(mode!=='ride')return;while(dt>1e-6&&st.s<R.L){const h=Math.min(.05,dt);sub(h);dt-=h}if(st.s>=R.L)return finish()}
+function loop(n){const dt=clamp((n-last)/1000,0,.25);last=n;step(dt);hc+=dt;sc+=dt;if(hc>.25&&mode==='ride'){hc=0;shift();hud();syncVideo()}if(sc>3){sc=0;save()}requestAnimationFrame(loop)}
+{const g=store.get('gpx');if(g)try{load(g.t,g.n)}catch(e){}}gate();requestAnimationFrame(loop);
+}
+</script></body></html>
